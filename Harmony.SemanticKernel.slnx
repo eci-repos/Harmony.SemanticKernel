@@ -1,0 +1,6 @@
+<Solution>
+  <Folder Name="/samples/" />
+  <Folder Name="/src/">
+    <Project Path="src/Harmony.SemanticKernel.Core/Harmony.SemanticKernel.Core.csproj" />
+  </Folder>
+</Solution>
