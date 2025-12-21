@@ -15,7 +15,7 @@ public class ProviderConfig : IValidatableObject
 {
 
    // Provider information
-   public string Name { get; set; }
+   public string Name { get; set; } = String.Empty;
    public string Description { get; set; } = String.Empty;
    public string ServiceId { get; set; } = "ollama-chat";
 

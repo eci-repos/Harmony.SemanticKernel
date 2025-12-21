@@ -24,14 +24,19 @@ public class KernelHost : IKernelHost
 
    private ChatHistory _chatHistory = new ChatHistory();
    private Kernel _kernel;
-   private object _config;
+   private object? _config;
 
    public Kernel Instance
    {
-      get { return _kernel; }
+      get
+      {
+         if (_kernel == null)
+            throw new InvalidOperationException("Kernel instance is not initialized.");
+         return _kernel;
+      }
    }
 
-   public object Config
+   public object? Config
    {
       get { return _config; }
    }
@@ -48,17 +53,16 @@ public class KernelHost : IKernelHost
    /// Kernel instance constructor.
    /// </summary>
    /// <param name="config">configuration/settings based on KernelModelConfig</param>
-   public KernelHost(object config, ILogger<KernelHost>? logger = null)
+   public KernelHost(object? config, ILogger<KernelHost>? logger = null)
    {
 
       // Use a NullLogger if no logger is provided
       _logger = logger == null ?
          Microsoft.Extensions.Logging.Abstractions.NullLogger<KernelHost>.Instance : logger;
 
-      _config = config;
-      if (config is not ProviderConfig providerConfig)
-         throw new ArgumentException("Config must be of type ProviderConfig", nameof(config));
-
+      _config = config ?? ProviderInfo.GetDefaultConfiguration();
+      if (_config is not ProviderConfig providerConfig)
+         throw new ArgumentException("Config must be of type ProviderConfig", nameof(_config));
 
       _logger.LogInformation("Registering {Provider} chat completion service",
          providerConfig.Model.ModelProvider);
@@ -105,7 +109,7 @@ public class KernelHost : IKernelHost
    /// <param name="pluginName">plugin name</param>
    /// <param name="functionName">function name</param>
    /// <returns>function instance</returns>
-   public KernelFunction GetFunction(string pluginName, string functionName)
+   public KernelFunction? GetFunction(string pluginName, string functionName)
    {
       KernelFunction? func = null;
       if (_kernel.Plugins.TryGetFunction(pluginName, functionName, out func))
@@ -235,8 +239,11 @@ public class KernelHost : IKernelHost
          switch (config.Embedding.EmbeddingProvider)
          {
             case ModelProvider.Ollama:
+               if (string.IsNullOrWhiteSpace(config.Embedding.EmbeddingModel))
+                  throw new InvalidOperationException(
+                     "EmbeddingModel must not be null or empty for Ollama embedding generator.");
                builder.AddOllamaEmbeddingGenerator(
-                  modelId: config.Embedding.EmbeddingModel,
+                  modelId: config.Embedding.EmbeddingModel!,
                   endpoint: new Uri(config.Embedding.Endpoint));
                break;
             default:
@@ -321,7 +328,7 @@ public class KernelHost : IKernelHost
             history.AddSystemMessage($"Write a short draft about the topic in a {style} style.");
             history.AddUserMessage(topic!);
 
-            PromptExecutionSettings settings = null; // optional
+            PromptExecutionSettings? settings = null; // optional
 
             if (maxToks.HasValue)
                settings = new OpenAIPromptExecutionSettings { MaxTokens = maxToks };

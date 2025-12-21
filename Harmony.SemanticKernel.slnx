@@ -1,5 +1,7 @@
 <Solution>
-  <Folder Name="/samples/" />
+  <Folder Name="/samples/">
+    <Project Path="samples/SK_HarmonyFormat_Sample/SK_HarmonyFormat_Sample.csproj" Id="05908485-23a7-4ed3-8f95-729e33ad3512" />
+  </Folder>
   <Folder Name="/src/">
     <Project Path="src/Harmony.SemanticKernel.Core/Harmony.SemanticKernel.Core.csproj" />
   </Folder>

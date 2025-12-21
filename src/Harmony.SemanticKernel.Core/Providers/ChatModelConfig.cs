@@ -15,7 +15,7 @@ public class ChatModelConfig
 
    // Model common settings
    public ModelProvider ModelProvider { get; set; } = ModelProvider.Ollama;
-   private string _endpoint;
+   private string _endpoint = String.Empty;
    public string Endpoint
    {
       get => _endpoint;
